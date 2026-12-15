@@ -6,7 +6,7 @@ A 2D top-down pixel-art fantasy RPG starring **Lumi**, a cheerful pink-haired ma
 
 ## ✨ Project status
 
-**Early development / prototype scaffold.** The repository currently contains the project documentation and a minimal Phaser + Vite starter. Gameplay systems, final pixel sprites, maps, audio, and story content are planned work.
+**Playable prototype — Phase 1 in progress.** The first Asteria village scene is now implemented with procedural pixel-style scenery, a controllable Lumi placeholder, camera follow, environmental collisions, and keyboard/touch movement. Final character sprites, walk-cycle animation, combat, NPCs, and story content are still planned work.
 
 ## 🎮 Vision
 
@@ -23,8 +23,10 @@ Explore a charming fantasy world, meet memorable characters, discover ancient se
 
 ### Planned features
 
-- Top-down 2D exploration and four-direction movement
-- Pixel-art character animations
+- [x] Top-down 2D exploration and four-direction movement prototype
+- [x] First village map, camera follow, and basic environment collisions
+- [x] Keyboard and on-screen touch movement controls
+- [ ] Final 32×32 pixel-art character sprites and walk-cycle animations
 - Real-time magic combat
 - Skills: Star Bolt, Meteor Shower, Starlight Barrier, Astral Nova
 - NPC dialogue, quests, and story progression
