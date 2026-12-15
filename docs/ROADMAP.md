@@ -24,7 +24,7 @@ The project is in active prototype development. A checkbox is marked complete on
 - [x] Add Village Chief NPC dialogue and interaction.
 - [x] Add the first quest and objective HUD.
 - [x] Add an ancient shrine interaction and quest completion.
-- [ ] Introduce Piko as a companion.
+- [x] Introduce Piko as a floating companion with quest story reactions.
 
 ## Phase 3 — First magic and combat
 
