@@ -25,8 +25,8 @@ export class VillageScene extends Phaser.Scene {
   }
 
   preload() {
-    this.load.spritesheet('lumi-sheet', '/assets/characters/Lumi.png', { frameWidth: 32, frameHeight: 32 });
-    this.load.spritesheet('piko-sheet', '/assets/characters/Piko.png', { frameWidth: 32, frameHeight: 32 });
+    this.load.spritesheet('lumi-sheet', '/assets/characters/lumi.png', { frameWidth: 32, frameHeight: 32 });
+    this.load.spritesheet('piko-sheet', '/assets/characters/piko.png', { frameWidth: 32, frameHeight: 32 });
   }
 
   create() {
