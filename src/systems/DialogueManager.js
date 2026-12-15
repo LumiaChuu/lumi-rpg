@@ -8,15 +8,12 @@ export class DialogueManager {
     this.charIndex = 0;
     this.typeSpeed = 28;
     this.lastTypeAt = 0;
+    this.onComplete = null;
 
     const panel = scene.add.rectangle(320, 294, 590, 112, 0x241d3b, 0.94)
-      .setStrokeStyle(3, 0xf4c6df)
-      .setScrollFactor(0)
-      .setDepth(20000);
+      .setStrokeStyle(3, 0xf4c6df).setScrollFactor(0).setDepth(20000);
     const namePlate = scene.add.rectangle(82, 239, 132, 24, 0x9b6488, 1)
-      .setStrokeStyle(2, 0xf4c6df)
-      .setScrollFactor(0)
-      .setDepth(20001);
+      .setStrokeStyle(2, 0xf4c6df).setScrollFactor(0).setDepth(20001);
     this.nameText = scene.add.text(82, 239, '', {
       fontFamily: 'monospace', fontSize: '11px', color: '#fff7fc',
     }).setOrigin(0.5).setScrollFactor(0).setDepth(20002);
@@ -32,12 +29,13 @@ export class DialogueManager {
     this.setVisible(false);
   }
 
-  start({ speaker, lines }) {
-    if (!Array.isArray(lines) || lines.length === 0) return;
+  start({ speaker, lines, onComplete = null }) {
+    if (!Array.isArray(lines) || lines.length === 0 || this.active) return;
     this.active = true;
     this.speaker = speaker;
     this.lines = lines;
     this.lineIndex = 0;
+    this.onComplete = onComplete;
     this.setVisible(true);
     this.showLine();
   }
@@ -54,7 +52,6 @@ export class DialogueManager {
   update(time, advancePressed) {
     if (!this.active) return;
     const line = this.lines[this.lineIndex];
-
     if (this.charIndex < line.length) {
       if (time - this.lastTypeAt >= this.typeSpeed) {
         this.charIndex = Math.min(line.length, this.charIndex + 2);
@@ -71,17 +68,18 @@ export class DialogueManager {
 
     if (advancePressed) {
       this.lineIndex += 1;
-      if (this.lineIndex >= this.lines.length) {
-        this.close();
-      } else {
-        this.showLine();
-      }
+      if (this.lineIndex >= this.lines.length) this.close();
+      else this.showLine();
     }
   }
 
   close() {
+    if (!this.active) return;
     this.active = false;
     this.setVisible(false);
+    const callback = this.onComplete;
+    this.onComplete = null;
+    callback?.();
   }
 
   setVisible(visible) {
