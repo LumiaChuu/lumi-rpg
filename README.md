@@ -20,7 +20,7 @@ A 2D top-down pixel-art fantasy RPG starring **Lumi**, a cheerful pink-haired ma
 - [x] Piko companion with smooth follow movement and floating idle animation
 - [x] Piko story reactions when the quest begins and the shrine is awakened
 - [x] Procedural 32×32 Lumi sprites with four-direction walk-cycle animations
-- [ ] Final hand-crafted pixel-art spritesheet and polished animation frames
+- [ ] Produce and verify clean transparent Lumi/Piko sprite atlases from the approved concept reference
 - [x] Full-viewport responsive canvas for portrait and landscape devices
 - [x] Responsive HUD, touch controls, and dialogue layout
 - [x] First Star Wand casting prototype and Star Bolt projectile
@@ -77,7 +77,7 @@ npm run preview
 
 ```text
 lumi-rpg/
-├── docs/
+├── docs/\n│   └── ART_ASSET_GUIDE.md
 ├── public/assets/
 └── src/
     ├── entities/
@@ -94,7 +94,7 @@ lumi-rpg/
 
 ## 📖 Documentation
 
-See [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md), [docs/CHARACTER_LUMI.md](docs/CHARACTER_LUMI.md), and [docs/ROADMAP.md](docs/ROADMAP.md).
+See [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md), [docs/CHARACTER_LUMI.md](docs/CHARACTER_LUMI.md), [docs/ART_ASSET_GUIDE.md](docs/ART_ASSET_GUIDE.md), and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## 📄 License
 
