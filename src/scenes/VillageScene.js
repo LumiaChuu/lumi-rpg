@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { Lumi } from '../entities/Lumi.js';
+import { Piko } from '../entities/Piko.js';
 import { NPC } from '../entities/NPC.js';
 import { DialogueManager } from '../systems/DialogueManager.js';
 import { QuestManager } from '../systems/QuestManager.js';
@@ -22,6 +23,7 @@ export class VillageScene extends Phaser.Scene {
     this.createShrine();
 
     this.player = new Lumi(this, 510, 560);
+    this.piko = new Piko(this, this.player);
     this.physics.add.collider(this.player, this.obstacles);
     this.villageChief = new NPC(this, 510, 350);
     this.physics.add.collider(this.player, this.villageChief);
@@ -216,6 +218,13 @@ export class VillageScene extends Phaser.Scene {
       onComplete: () => {
         this.questManager.start(SHRINE_QUEST_ID);
         this.refreshQuestHUD();
+        this.dialogue.start({
+          speaker: 'Piko',
+          lines: [
+            'Piii! Lumi, did you hear that? The shrine is glowing!',
+            'I can feel a star sparkle coming from the east. Let’s go, let’s go! ✨',
+          ],
+        });
       },
     });
   }
@@ -237,12 +246,20 @@ export class VillageScene extends Phaser.Scene {
         onComplete: () => {
           this.questManager.complete(SHRINE_QUEST_ID);
           this.refreshQuestHUD();
+          this.dialogue.start({
+            speaker: 'Piko',
+            lines: [
+              'Piii?! Your pendant answered the shrine, Lumi!',
+              'I think the missing star knows who you are. This adventure is getting exciting! ⭐',
+            ],
+          });
         },
       });
     }
   }
 
-  update(time) {
+  update(time, delta) {
+    this.piko.update(time, delta);
     const advancePressed = this.interactKeys.some((key) => Phaser.Input.Keyboard.JustDown(key));
     if (this.dialogue.active) {
       this.player.move(0, 0);
