@@ -243,6 +243,7 @@ export class Lumi extends Phaser.Physics.Arcade.Sprite {
   }
 
   cast() {
+    if (this.isMoving) this.anims.pause();
     this.castToken = (this.castToken ?? 0) + 1;
     const token = this.castToken;
     this.setTexture(`lumi-cast-${this.facing}`);
