@@ -40,7 +40,7 @@ export class DialogueManager {
     this.hintText.setPosition(width - 20, height - 22);
   }
 
-  start({ speaker, lines, onComplete = null })
+  start({ speaker, lines, onComplete = null }) {
     if (!Array.isArray(lines) || lines.length === 0 || this.active) return;
     this.active = true;
     this.speaker = speaker;
