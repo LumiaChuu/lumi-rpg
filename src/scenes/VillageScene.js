@@ -6,6 +6,7 @@ import { Slime } from '../entities/Slime.js';
 import { StarBolt } from '../entities/StarBolt.js';
 import { DialogueManager } from '../systems/DialogueManager.js';
 import { QuestManager } from '../systems/QuestManager.js';
+import { loadGameAssets } from '../systems/AssetLoader.js';
 
 const WORLD = { width: 1024, height: 768, tile: 16 };
 const SHRINE_QUEST_ID = 'investigate-old-shrine';
@@ -25,8 +26,7 @@ export class VillageScene extends Phaser.Scene {
   }
 
   preload() {
-    this.load.spritesheet('lumi-sheet', '/assets/characters/lumi.png', { frameWidth: 32, frameHeight: 32 });
-    this.load.spritesheet('piko-sheet', '/assets/characters/piko.png', { frameWidth: 32, frameHeight: 32 });
+    loadGameAssets(this);
   }
 
   create() {
