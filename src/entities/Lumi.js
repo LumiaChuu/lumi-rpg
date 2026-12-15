@@ -1,22 +1,36 @@
 import Phaser from 'phaser';
 
-const DIRECTIONS = ['down', 'left', 'right', 'up'];
-const COLUMNS = {
-  idle: [0, 1], walk: [2, 5], run: [6, 9],
-  attack: [10, 12], cast: [13, 15], hurt: [16, 17], victory: [18, 20],
+const DIRECTIONS = {
+  down: 0,
+  left: 1,
+  right: 1,
+  up: 3,
 };
-const FRAMES_PER_ROW = 21;
+const FRAMES_PER_ROW = 10;
+const COLUMNS = {
+  idle: [7, 9],
+  walk: [0, 5],
+  run: [0, 5],
+  attack: [6, 6],
+  cast: [6, 6],
+  hurt: [7, 7],
+  victory: [8, 9],
+};
 
 function frameRange(row, start, end) {
-  return Array.from({ length: end - start + 1 }, (_, i) => row * FRAMES_PER_ROW + start + i);
+  return Array.from(
+    { length: end - start + 1 },
+    (_, index) => row * FRAMES_PER_ROW + start + index,
+  );
 }
 
 export class Lumi extends Phaser.Physics.Arcade.Sprite {
   static createAnimations(scene) {
-    DIRECTIONS.forEach((direction, row) => {
+    Object.entries(DIRECTIONS).forEach(([direction, row]) => {
       Object.entries(COLUMNS).forEach(([action, range]) => {
-        const key = 'lumi-' + action + '-' + direction;
+        const key = `lumi-${action}-${direction}`;
         if (scene.anims.exists(key)) return;
+
         scene.anims.create({
           key,
           frames: scene.anims.generateFrameNumbers('lumi-sheet', {
@@ -31,13 +45,14 @@ export class Lumi extends Phaser.Physics.Arcade.Sprite {
 
   constructor(scene, x, y) {
     Lumi.createAnimations(scene);
-    super(scene, x, y, 'lumi-sheet', 1);
+    super(scene, x, y, 'lumi-sheet', 7);
     scene.add.existing(this);
     scene.physics.add.existing(this);
+    this.setScale(0.35);
     this.setDepth(y);
     this.setCollideWorldBounds(true);
-    this.body.setSize(14, 12);
-    this.body.setOffset(9, 18);
+    this.body.setSize(42, 38);
+    this.body.setOffset(55, 95);
     this.facing = 'down';
     this.speed = 150;
     this.isMoving = false;
@@ -52,11 +67,12 @@ export class Lumi extends Phaser.Physics.Arcade.Sprite {
         ? (x < 0 ? 'left' : 'right')
         : (y < 0 ? 'up' : 'down');
       this.facing = direction;
+      this.setFlipX(direction === 'right');
       this.isMoving = true;
       this.setVelocity(x * this.speed, y * this.speed);
       if (x !== 0 && y !== 0) this.body.velocity.normalize().scale(this.speed);
       if (!this.isCasting) {
-        const animation = 'lumi-walk-' + direction;
+        const animation = `lumi-walk-${direction}`;
         if (this.anims.currentAnim?.key !== animation) this.play(animation, true);
       }
       return;
@@ -65,29 +81,23 @@ export class Lumi extends Phaser.Physics.Arcade.Sprite {
     this.setVelocity(0, 0);
     this.isMoving = false;
     if (!this.isCasting) {
-      const animation = 'lumi-idle-' + this.facing;
+      const animation = `lumi-idle-${this.facing}`;
       if (this.anims.currentAnim?.key !== animation) this.play(animation, true);
     }
   }
 
   cast() {
-    if (this.isCasting) return;
-    this.isCasting = true;
-    this.play('lumi-cast-' + this.facing);
-    this.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
-      this.isCasting = false;
-      this.play(this.isMoving ? 'lumi-walk-' + this.facing : 'lumi-idle-' + this.facing);
-    });
+    this.playAction('cast');
   }
 
   playAction(action) {
-    const key = 'lumi-' + action + '-' + this.facing;
+    const key = `lumi-${action}-${this.facing}`;
     if (!this.scene.anims.exists(key)) return;
     this.isCasting = true;
     this.play(key);
     this.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
       this.isCasting = false;
-      this.play(this.isMoving ? 'lumi-walk-' + this.facing : 'lumi-idle-' + this.facing);
+      this.play(this.isMoving ? `lumi-walk-${this.facing}` : `lumi-idle-${this.facing}`);
     });
   }
 
