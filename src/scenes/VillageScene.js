@@ -179,10 +179,10 @@ export class VillageScene extends Phaser.Scene {
       button.on('pointerout', release);
     };
 
-    makeButton('▲', 54, 0, 0, -1);
-    makeButton('◀', 24, 34, -1, 0);
-    makeButton('▼', 54, 34, 0, 1);
-    makeButton('▶', 84, 34, 1, 0);
+    makeButton('▲', 54, 276, 0, -1);
+    makeButton('◀', 24, 310, -1, 0);
+    makeButton('▼', 54, 310, 0, 1);
+    makeButton('▶', 84, 310, 1, 0);
   }
 
   update() {
