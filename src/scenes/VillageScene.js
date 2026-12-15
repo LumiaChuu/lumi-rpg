@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import { Lumi } from '../entities/Lumi.js';
 import { Piko } from '../entities/Piko.js';
 import { NPC } from '../entities/NPC.js';
+import { Slime } from '../entities/Slime.js';
+import { StarBolt } from '../entities/StarBolt.js';
 import { DialogueManager } from '../systems/DialogueManager.js';
 import { QuestManager } from '../systems/QuestManager.js';
 
@@ -12,6 +14,14 @@ export class VillageScene extends Phaser.Scene {
   constructor() {
     super('VillageScene');
     this.touchDirection = { x: 0, y: 0 };
+    this.playerHp = 5;
+    this.playerMaxHp = 5;
+    this.mana = 5;
+    this.maxMana = 5;
+    this.lastCastAt = 0;
+    this.lastDamageAt = 0;
+    this.manaRegenElapsed = 0;
+    this.combatUnlocked = false;
   }
 
   create() {
@@ -50,6 +60,7 @@ export class VillageScene extends Phaser.Scene {
     ];
     this.createTouchControls();
     this.createHUD();
+    this.createCombat();
   }
 
   drawGround() {
@@ -162,11 +173,84 @@ export class VillageScene extends Phaser.Scene {
       wordWrap: { width: 250 },
     }).setScrollFactor(0).setDepth(10001);
 
+    this.combatStatus = this.add.text(12, 48, '', {
+      fontFamily: 'monospace', fontSize: '8px', color: '#fff7fc',
+      stroke: '#493a67', strokeThickness: 3,
+    }).setScrollFactor(0).setDepth(10001);
     this.interactPrompt = this.add.text(320, 205, 'E  TALK', {
       fontFamily: 'monospace', fontSize: '10px', color: '#fff7fc',
       backgroundColor: '#9b6488', padding: { x: 7, y: 4 },
     }).setOrigin(0.5).setScrollFactor(0).setDepth(15000).setVisible(false);
     this.refreshQuestHUD();
+    this.refreshCombatHUD();
+  }
+
+  refreshCombatHUD() {
+    const hearts = '♥'.repeat(this.playerHp) + '♡'.repeat(this.playerMaxHp - this.playerHp);
+    const mana = '✦'.repeat(this.mana) + '·'.repeat(this.maxMana - this.mana);
+    this.combatStatus.setText(this.combatUnlocked
+      ? `HP ${hearts}   MP ${mana}   J: STAR BOLT`
+      : `HP ${hearts}   MP ${mana}`);
+  }
+
+  createCombat() {
+    this.projectiles = this.physics.add.group({ runChildUpdate: true });
+    this.enemies = this.physics.add.group();
+    this.physics.add.overlap(this.projectiles, this.enemies, (bolt, enemy) => {
+      if (!bolt.active || !enemy.active) return;
+      bolt.destroy();
+      enemy.takeHit(1);
+    });
+    this.physics.add.overlap(this.player, this.enemies, () => this.damagePlayer());
+    this.attackKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.J);
+  }
+
+  unlockCombat() {
+    if (this.combatUnlocked) return;
+    this.combatUnlocked = true;
+    const slime = new Slime(this, 760, 550);
+    this.enemies.add(slime);
+    this.add.text(760, 518, 'TRAINING SLIME', {
+      fontFamily: 'monospace', fontSize: '8px', color: '#fff7fc',
+      stroke: '#493a67', strokeThickness: 3,
+    }).setOrigin(0.5).setDepth(600);
+    this.refreshCombatHUD();
+  }
+
+  castStarBolt() {
+    if (!this.combatUnlocked || this.dialogue.active || this.mana < 1) return;
+    const now = this.time.now;
+    if (now - this.lastCastAt < 450) return;
+    this.lastCastAt = now;
+    this.mana -= 1;
+    this.player.cast();
+    const directions = {
+      down: { x: 0, y: 1 }, up: { x: 0, y: -1 },
+      left: { x: -1, y: 0 }, right: { x: 1, y: 0 },
+    };
+    const direction = directions[this.player.facing];
+    const bolt = new StarBolt(this, this.player.x + direction.x * 18,
+      this.player.y + direction.y * 18, direction);
+    this.projectiles.add(bolt);
+    this.refreshCombatHUD();
+  }
+
+  damagePlayer() {
+    if (this.time.now - this.lastDamageAt < 900 || this.playerHp <= 0) return;
+    this.lastDamageAt = this.time.now;
+    this.playerHp = Math.max(0, this.playerHp - 1);
+    this.player.setTint(0xff7777);
+    this.time.delayedCall(180, () => this.player?.clearTint());
+    this.refreshCombatHUD();
+    if (this.playerHp === 0) {
+      this.playerHp = this.playerMaxHp;
+      this.player.setPosition(510, 560);
+      this.player.setVelocity(0, 0);
+      this.refreshCombatHUD();
+      this.dialogue.start({ speaker: 'Piko', lines: [
+        'Piii! Lumi, hati-hati! Aku bantu pulihkan sedikit energi bintangmu!'
+      ] });
+    }
   }
 
   refreshQuestHUD() {
@@ -199,6 +283,11 @@ export class VillageScene extends Phaser.Scene {
     makeButton('◀', 24, 310, -1, 0);
     makeButton('▼', 54, 310, 0, 1);
     makeButton('▶', 84, 310, 1, 0);
+    this.add.text(574, 260, 'MAGIC', {
+      fontFamily: 'monospace', fontSize: '9px', color: '#fff',
+      backgroundColor: '#6d65a8', padding: { x: 10, y: 10 },
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(10001).setInteractive()
+      .on('pointerdown', () => this.castStarBolt());
     this.add.text(574, 310, 'TALK', {
       fontFamily: 'monospace', fontSize: '9px', color: '#fff',
       backgroundColor: '#9b6488', padding: { x: 10, y: 10 },
@@ -251,7 +340,9 @@ export class VillageScene extends Phaser.Scene {
             lines: [
               'Piii?! Your pendant answered the shrine, Lumi!',
               'I think the missing star knows who you are. This adventure is getting exciting! ⭐',
+              'Wait... a little monster appeared nearby! Try your Star Wand. Press J to cast Star Bolt!'
             ],
+            onComplete: () => this.unlockCombat(),
           });
         },
       });
@@ -260,6 +351,14 @@ export class VillageScene extends Phaser.Scene {
 
   update(time, delta) {
     this.piko.update(time, delta);
+    if (this.combatUnlocked && this.playerHp > 0) {
+      this.manaRegenElapsed += delta;
+      if (this.mana < this.maxMana && this.manaRegenElapsed >= 2200) {
+        this.mana += 1;
+        this.manaRegenElapsed = 0;
+        this.refreshCombatHUD();
+      }
+    }
     const advancePressed = this.interactKeys.some((key) => Phaser.Input.Keyboard.JustDown(key));
     if (this.dialogue.active) {
       this.player.move(0, 0);
@@ -278,6 +377,7 @@ export class VillageScene extends Phaser.Scene {
       y = this.touchDirection.y;
     }
     this.player.move(x, y);
+    if (Phaser.Input.Keyboard.JustDown(this.attackKey)) this.castStarBolt();
 
     const chiefDistance = Phaser.Math.Distance.Between(
       this.player.x, this.player.y, this.villageChief.x, this.villageChief.y
