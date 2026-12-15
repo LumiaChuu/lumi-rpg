@@ -2,8 +2,10 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 const assets = [
-  { name: 'Lumi', path: 'public/assets/characters/lumi.png', width: 672, height: 128 },
-  { name: 'Piko', path: 'public/assets/characters/piko.png', width: 256, height: 32 },
+  // These are source/concept sheets, not runtime-ready Phaser atlases.
+  { name: 'Lumi source sheet', path: 'public/assets/characters/lumi/lumi_.png', width: 1536, height: 780 },
+  { name: 'Piko source sheet', path: 'public/assets/characters/piko/piko_.png', width: 1536, height: 110 },
+  { name: 'Magic effects source sheet', path: 'public/assets/effects/03_magic_effects_group_.png', width: 1536, height: 134 },
 ];
 
 function inspectPng(buffer, name) {
@@ -59,5 +61,5 @@ if (failed) {
   console.error('Sprite validation failed. Fix the source PNGs; do not resize or crop concept sheets blindly.');
   process.exitCode = 1;
 } else {
-  console.log('All production sprite atlas checks passed (32x32 cells).');
+  console.log('All source PNG checks passed. Runtime atlas slicing still requires separately prepared and inspected atlases.');
 }
