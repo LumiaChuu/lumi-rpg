@@ -27,9 +27,20 @@ export class DialogueManager {
 
     this.panel = [panel, namePlate, this.nameText, this.bodyText, this.hintText];
     this.setVisible(false);
+    this.touchAdvance = false;
+    scene.input.on('pointerdown', () => { if (this.active) this.touchAdvance = true; });
   }
 
-  start({ speaker, lines, onComplete = null }) {
+  layout(width, height) {
+    this.panel[0].setPosition(width / 2, height - 66).setSize(width - 24, 112);
+    this.panel[1].setPosition(82, height - 121);
+    this.nameText.setPosition(82, height - 121);
+    this.bodyText.setPosition(24, height - 96);
+    this.bodyText.setWordWrapWidth(Math.max(180, width - 48));
+    this.hintText.setPosition(width - 20, height - 22);
+  }
+
+  start({ speaker, lines, onComplete = null })
     if (!Array.isArray(lines) || lines.length === 0 || this.active) return;
     this.active = true;
     this.speaker = speaker;
@@ -50,6 +61,8 @@ export class DialogueManager {
   }
 
   update(time, advancePressed) {
+    advancePressed = advancePressed || this.touchAdvance;
+    this.touchAdvance = false;
     if (!this.active) return;
     const line = this.lines[this.lineIndex];
     if (this.charIndex < line.length) {
