@@ -11,8 +11,9 @@ The project is in active prototype development. A checkbox is marked complete on
 
 ## Phase 1 — Playable movement prototype
 
-- [ ] Create Lumi's final 32×32 pixel sprite.
-- [ ] Add idle and four-direction walking animations.
+- [x] Create a 32×32 procedural Lumi sprite prototype.
+- [x] Add idle poses and four-direction three-frame walking animations.
+- [ ] Replace procedural placeholder with final hand-crafted sprite art.
 - [x] Implement keyboard movement and world collision.
 - [x] Create a small test map.
 - [x] Add basic camera behavior.
