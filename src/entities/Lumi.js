@@ -147,6 +147,22 @@ export class Lumi extends Phaser.Physics.Arcade.Sprite {
     }
   }
 
+  static drawWand(graphics, direction) {
+    const hand = {
+      down: { x: 24, y: 19, dx: 1, dy: -1 },
+      up: { x: 23, y: 19, dx: 1, dy: -1 },
+      left: { x: 7, y: 19, dx: -1, dy: -1 },
+      right: { x: 25, y: 19, dx: 1, dy: -1 },
+    }[direction];
+    graphics.fillStyle(PALETTE.navy);
+    graphics.fillRect(hand.x, hand.y - 4, 2, 8);
+    graphics.fillStyle(PALETTE.gold);
+    graphics.fillRect(hand.x + hand.dx, hand.y - 10, 3, 3);
+    graphics.fillRect(hand.x, hand.y - 11, 5, 1);
+    graphics.fillStyle(PALETTE.goldLight);
+    graphics.fillRect(hand.x + 1, hand.y - 10, 1, 1);
+  }
+
   static createTextures(scene) {
     const graphics = scene.make.graphics({ x: 0, y: 0, add: false });
 
@@ -157,6 +173,14 @@ export class Lumi extends Phaser.Physics.Arcade.Sprite {
         this.drawFrame(graphics, direction, frame);
         graphics.generateTexture(key, 32, 32);
       }
+    }
+
+    for (const direction of DIRECTIONS) {
+      const key = `lumi-cast-${direction}`;
+      if (scene.textures.exists(key)) continue;
+      this.drawFrame(graphics, direction, 1);
+      this.drawWand(graphics, direction);
+      graphics.generateTexture(key, 32, 32);
     }
 
     graphics.destroy();
@@ -216,6 +240,17 @@ export class Lumi extends Phaser.Physics.Arcade.Sprite {
       }
       this.isMoving = false;
     }
+  }
+
+  cast() {
+    this.castToken = (this.castToken ?? 0) + 1;
+    const token = this.castToken;
+    this.setTexture(`lumi-cast-${this.facing}`);
+    this.scene.time.delayedCall(180, () => {
+      if (!this.active || token !== this.castToken) return;
+      if (this.isMoving) this.play(`lumi-walk-${this.facing}`, true);
+      else this.setTexture(`lumi-${this.facing}-1`);
+    });
   }
 
   preUpdate(time, delta) {
