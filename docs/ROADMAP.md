@@ -29,10 +29,10 @@ The project is in active prototype development. A checkbox is marked complete on
 
 ## Phase 3 — First magic and combat
 
-- [ ] Implement Star Wand casting animation.
-- [ ] Add Star Bolt projectile and hit detection.
-- [ ] Add one training enemy and health feedback.
-- [ ] Add basic mana and cooldown handling.
+- [x] Implement Star Wand casting pose/animation.
+- [x] Add Star Bolt projectile and hit detection.
+- [x] Add one training enemy and health feedback.
+- [x] Add basic mana regeneration and cooldown handling.
 
 ## Phase 4 — RPG foundations
 
