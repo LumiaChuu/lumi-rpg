@@ -6,7 +6,7 @@ A 2D top-down pixel-art fantasy RPG starring **Lumi**, a cheerful pink-haired ma
 
 ## ✨ Project status
 
-**Playable prototype — Phase 2 in progress.** Explore the first Asteria village, meet its village chief, and read the opening story dialogue. Movement supports keyboard and touch controls; dialogue uses a typewriter effect and can be advanced or fast-forwarded.
+**Playable prototype — Asteria story slice in progress.** Explore the first village, meet its chief, and investigate the ancient shrine. The prototype includes keyboard/touch movement, NPC interaction, typewriter dialogue, a quest state manager, and an objective HUD.
 
 ## 🎮 Current prototype
 
@@ -14,8 +14,9 @@ A 2D top-down pixel-art fantasy RPG starring **Lumi**, a cheerful pink-haired ma
 - [x] Procedural village scenery, camera follow, and environment collisions
 - [x] Keyboard and on-screen touch movement
 - [x] Village Chief NPC with proximity-based interaction
-- [x] Reusable dialogue manager with typewriter text, fast-forward, and multiple lines
-- [ ] Quest tracking and objective HUD
+- [x] Reusable typewriter dialogue with completion callbacks
+- [x] First quest: Investigate the Old Shrine
+- [x] Quest objective HUD and shrine interaction/completion
 - [ ] Final 32×32 pixel-art character sprites and walk-cycle animations
 - [ ] Combat, skills, inventory, and save/load
 
@@ -77,7 +78,8 @@ lumi-rpg/
     ├── scenes/
     │   └── VillageScene.js
     ├── systems/
-    │   └── DialogueManager.js
+    │   ├── DialogueManager.js
+    │   └── QuestManager.js
     ├── ui/
     └── main.js
 ```
