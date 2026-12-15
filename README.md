@@ -6,7 +6,7 @@ A 2D top-down pixel-art fantasy RPG starring **Lumi**, a cheerful pink-haired ma
 
 ## ✨ Project status
 
-**Playable prototype — Asteria story slice in progress.** Explore the first village, meet its chief, and investigate the ancient shrine. The prototype includes keyboard/touch movement, NPC interaction, typewriter dialogue, a quest state manager, and an objective HUD.
+**Playable prototype — Asteria story slice in progress.** Explore the first village, meet its chief, and investigate the ancient shrine. The prototype includes keyboard/touch movement, NPC interaction, typewriter dialogue, Piko the floating star companion, a quest state manager, and an objective HUD.
 
 ## 🎮 Current prototype
 
@@ -17,6 +17,8 @@ A 2D top-down pixel-art fantasy RPG starring **Lumi**, a cheerful pink-haired ma
 - [x] Reusable typewriter dialogue with completion callbacks
 - [x] First quest: Investigate the Old Shrine
 - [x] Quest objective HUD and shrine interaction/completion
+- [x] Piko companion with smooth follow movement and floating idle animation
+- [x] Piko story reactions when the quest begins and the shrine is awakened
 - [ ] Final 32×32 pixel-art character sprites and walk-cycle animations
 - [ ] Combat, skills, inventory, and save/load
 
