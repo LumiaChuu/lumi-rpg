@@ -13,7 +13,7 @@ The project is in active prototype development. A checkbox is marked complete on
 
 - [x] Create a 32×32 procedural Lumi sprite prototype.
 - [x] Add idle poses and four-direction three-frame walking animations.
-- [ ] Replace procedural placeholder with final hand-crafted sprite art.
+- [ ] Produce transparent, grid-aligned Lumi/Piko atlases from the approved concept reference.\n- [ ] Verify all 84 Lumi frames and 8 Piko frames before runtime integration.
 - [x] Implement keyboard movement and world collision.
 - [x] Create a small test map.
 - [x] Add basic camera behavior.
