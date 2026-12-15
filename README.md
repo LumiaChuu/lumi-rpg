@@ -21,6 +21,8 @@ A 2D top-down pixel-art fantasy RPG starring **Lumi**, a cheerful pink-haired ma
 - [x] Piko story reactions when the quest begins and the shrine is awakened
 - [x] Procedural 32×32 Lumi sprites with four-direction walk-cycle animations
 - [ ] Final hand-crafted pixel-art spritesheet and polished animation frames
+- [x] Full-viewport responsive canvas for portrait and landscape devices
+- [x] Responsive HUD, touch controls, and dialogue layout
 - [x] First Star Wand casting prototype and Star Bolt projectile
 - [x] Training Slime with hit detection and health feedback
 - [x] Basic player HP, mana regeneration, and casting cooldown
