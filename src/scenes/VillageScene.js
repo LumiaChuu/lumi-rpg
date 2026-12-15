@@ -61,6 +61,8 @@ export class VillageScene extends Phaser.Scene {
     this.createTouchControls();
     this.createHUD();
     this.createCombat();
+    this.scale.on('resize', (gameSize) => this.layoutUI(gameSize.width, gameSize.height));
+    this.layoutUI(this.scale.width, this.scale.height);
   }
 
   drawGround() {
@@ -272,27 +274,46 @@ export class VillageScene extends Phaser.Scene {
     const makeButton = (label, x, y, dx, dy) => {
       const button = this.add.text(x, y, label, {
         fontFamily: 'monospace', fontSize: '18px', color: '#ffffff',
-        backgroundColor: '#9b6488', padding: { x: 10, y: 7 },
-      }).setOrigin(0.5).setScrollFactor(0).setDepth(10001).setAlpha(0.78)
+        backgroundColor: '#514078', padding: { x: 10, y: 7 },
+      }).setOrigin(0.5).setScrollFactor(0).setDepth(10001).setAlpha(0.88)
         .setInteractive({ useHandCursor: false });
       button.on('pointerdown', () => { this.touchDirection = { x: dx, y: dy }; });
       const release = () => { this.touchDirection = { x: 0, y: 0 }; };
-      button.on('pointerup', release); button.on('pointerout', release);
+      button.on('pointerup', release);
+      button.on('pointerout', release);
+      return button;
     };
-    makeButton('▲', 54, 276, 0, -1);
-    makeButton('◀', 24, 310, -1, 0);
-    makeButton('▼', 54, 310, 0, 1);
-    makeButton('▶', 84, 310, 1, 0);
-    this.add.text(574, 260, 'MAGIC', {
-      fontFamily: 'monospace', fontSize: '9px', color: '#fff',
+    this.touchButtons = {
+      up: makeButton('▲', 54, 276, 0, -1),
+      left: makeButton('◀', 24, 310, -1, 0),
+      down: makeButton('▼', 54, 310, 0, 1),
+      right: makeButton('▶', 84, 310, 1, 0),
+    };
+    this.magicButton = this.add.text(574, 260, '✦ MAGIC', {
+      fontFamily: 'monospace', fontSize: '10px', color: '#fff',
       backgroundColor: '#6d65a8', padding: { x: 10, y: 10 },
     }).setOrigin(0.5).setScrollFactor(0).setDepth(10001).setInteractive()
       .on('pointerdown', () => this.castStarBolt());
-    this.add.text(574, 310, 'TALK', {
-      fontFamily: 'monospace', fontSize: '9px', color: '#fff',
-      backgroundColor: '#9b6488', padding: { x: 10, y: 10 },
+    this.talkButton = this.add.text(574, 310, 'TALK', {
+      fontFamily: 'monospace', fontSize: '10px', color: '#fff',
+      backgroundColor: '#9b6488', padding: { x: 13, y: 10 },
     }).setOrigin(0.5).setScrollFactor(0).setDepth(10001).setInteractive()
       .on('pointerdown', () => this.tryInteract());
+  }
+
+  layoutUI(width, height) {
+    this.questPanel?.setPosition(width - 150, 48);
+    this.questTitle?.setPosition(width - 278, 24);
+    this.questObjective?.setPosition(width - 278, 39);
+    this.combatStatus?.setPosition(12, 54);
+    this.interactPrompt?.setPosition(width / 2, height * 0.68);
+    this.touchButtons?.up?.setPosition(56, height - 112);
+    this.touchButtons?.left?.setPosition(24, height - 76);
+    this.touchButtons?.down?.setPosition(56, height - 76);
+    this.touchButtons?.right?.setPosition(88, height - 76);
+    this.magicButton?.setPosition(width - 66, height - 112);
+    this.talkButton?.setPosition(width - 66, height - 62);
+    this.dialogue?.layout(width, height);
   }
 
   startChiefDialogue() {
