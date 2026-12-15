@@ -2,8 +2,10 @@ import Phaser from 'phaser';
 import { Lumi } from '../entities/Lumi.js';
 import { NPC } from '../entities/NPC.js';
 import { DialogueManager } from '../systems/DialogueManager.js';
+import { QuestManager } from '../systems/QuestManager.js';
 
 const WORLD = { width: 1024, height: 768, tile: 16 };
+const SHRINE_QUEST_ID = 'investigate-old-shrine';
 
 export class VillageScene extends Phaser.Scene {
   constructor() {
@@ -14,22 +16,29 @@ export class VillageScene extends Phaser.Scene {
   create() {
     this.physics.world.setBounds(0, 0, WORLD.width, WORLD.height);
     this.cameras.main.setBounds(0, 0, WORLD.width, WORLD.height);
-
     this.drawGround();
     this.drawVillage();
     this.createObstacles();
+    this.createShrine();
 
     this.player = new Lumi(this, 510, 560);
     this.physics.add.collider(this.player, this.obstacles);
-
     this.villageChief = new NPC(this, 510, 350);
     this.physics.add.collider(this.player, this.villageChief);
+
     this.dialogue = new DialogueManager(this);
-    this.nearbyNPC = null;
+    this.questManager = new QuestManager();
+    this.questManager.addQuest({
+      id: SHRINE_QUEST_ID,
+      title: 'Investigate the Old Shrine',
+      description: 'A mysterious light has appeared at the ancient shrine.',
+      objective: 'Find and examine the shrine east of the village.',
+      targetId: 'old-shrine',
+    });
+    this.nearbyTarget = null;
 
     this.cameras.main.startFollow(this.player, true, 0.08, 0.08);
     this.cameras.main.setZoom(2);
-
     this.cursors = this.input.keyboard.createCursorKeys();
     this.keys = this.input.keyboard.addKeys('W,A,S,D,E');
     this.interactKeys = [
@@ -38,26 +47,12 @@ export class VillageScene extends Phaser.Scene {
       this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE),
     ];
     this.createTouchControls();
-
-    this.add.text(12, 12, 'ASTERIA VILLAGE', {
-      fontFamily: 'monospace', fontSize: '10px', color: '#fff7fc',
-      stroke: '#69435e', strokeThickness: 3,
-    }).setScrollFactor(0).setDepth(10000);
-    this.add.text(12, 28, 'Move: WASD / Arrow keys  •  Talk: E', {
-      fontFamily: 'monospace', fontSize: '7px', color: '#fff7fc',
-      stroke: '#69435e', strokeThickness: 2,
-    }).setScrollFactor(0).setDepth(10000);
-
-    this.interactPrompt = this.add.text(320, 205, 'E  TALK', {
-      fontFamily: 'monospace', fontSize: '10px', color: '#fff7fc',
-      backgroundColor: '#9b6488', padding: { x: 7, y: 4 },
-    }).setOrigin(0.5).setScrollFactor(0).setDepth(15000).setVisible(false);
+    this.createHUD();
   }
 
   drawGround() {
     const g = this.add.graphics();
-    g.fillStyle(0x8fca83);
-    g.fillRect(0, 0, WORLD.width, WORLD.height);
+    g.fillStyle(0x8fca83); g.fillRect(0, 0, WORLD.width, WORLD.height);
     for (let y = 0; y < WORLD.height; y += WORLD.tile) {
       for (let x = 0; x < WORLD.width; x += WORLD.tile) {
         const seed = (x * 17 + y * 31) % 11;
@@ -67,12 +62,8 @@ export class VillageScene extends Phaser.Scene {
         }
       }
     }
-    g.fillStyle(0xd8bd91);
-    g.fillRect(0, 470, WORLD.width, 58);
-    g.fillRect(482, 0, 60, WORLD.height);
-    g.fillStyle(0xe8d2a9);
-    g.fillRect(0, 474, WORLD.width, 3);
-    g.fillRect(486, 0, 3, WORLD.height);
+    g.fillStyle(0xd8bd91); g.fillRect(0, 470, WORLD.width, 58); g.fillRect(482, 0, 60, WORLD.height);
+    g.fillStyle(0xe8d2a9); g.fillRect(0, 474, WORLD.width, 3); g.fillRect(486, 0, 3, WORLD.height);
     g.fillStyle(0xc5a77e);
     for (let x = 8; x < WORLD.width; x += 38) g.fillRect(x, 510, 12, 2);
     g.setDepth(0);
@@ -80,13 +71,9 @@ export class VillageScene extends Phaser.Scene {
 
   drawVillage() {
     const g = this.add.graphics();
-    g.fillStyle(0x6eaaae);
-    g.fillEllipse(790, 205, 170, 112);
-    g.fillStyle(0x9bd4d0);
-    g.fillEllipse(790, 199, 145, 84);
-    g.fillStyle(0xd6f0d9);
-    g.fillRect(755, 176, 28, 3);
-    g.fillRect(815, 205, 18, 3);
+    g.fillStyle(0x6eaaae); g.fillEllipse(790, 205, 170, 112);
+    g.fillStyle(0x9bd4d0); g.fillEllipse(790, 199, 145, 84);
+    g.fillStyle(0xd6f0d9); g.fillRect(755, 176, 28, 3); g.fillRect(815, 205, 18, 3);
     for (const [x, y] of [[180, 190], [250, 620], [690, 620], [900, 390], [340, 350]]) {
       g.fillStyle(0xffe6f2); g.fillRect(x, y, 4, 4);
       g.fillStyle(0xffd45c); g.fillRect(x + 1, y + 1, 2, 2);
@@ -103,6 +90,26 @@ export class VillageScene extends Phaser.Scene {
     }).setOrigin(0.5).setDepth(2);
   }
 
+  createShrine() {
+    const g = this.add.graphics();
+    // Small ancient stone altar with a glowing star crystal.
+    g.fillStyle(0x756b83); g.fillRect(838, 492, 52, 10);
+    g.fillStyle(0xa9a0b5); g.fillRect(844, 482, 40, 10);
+    g.fillStyle(0x514968); g.fillRect(849, 472, 30, 10);
+    g.fillStyle(0xf7d66f); g.fillPoints([
+      { x: 864, y: 454 }, { x: 870, y: 463 }, { x: 864, y: 472 },
+      { x: 858, y: 463 },
+    ], true);
+    g.lineStyle(2, 0xf8e8a1, 0.9);
+    g.strokeCircle(864, 463, 19);
+    g.setDepth(490);
+    this.add.text(864, 514, 'OLD SHRINE', {
+      fontFamily: 'monospace', fontSize: '9px', color: '#fff8e9',
+      stroke: '#514968', strokeThickness: 3,
+    }).setOrigin(0.5).setDepth(515);
+    this.shrineTarget = { x: 864, y: 478, id: 'old-shrine', displayName: 'Ancient Shrine' };
+  }
+
   createObstacles() {
     const tree = this.make.graphics({ x: 0, y: 0, add: false });
     tree.fillStyle(0x79523e); tree.fillRect(13, 22, 8, 17);
@@ -110,12 +117,10 @@ export class VillageScene extends Phaser.Scene {
     tree.fillStyle(0x70a968); tree.fillRect(9, 9, 7, 7); tree.fillRect(19, 14, 6, 5);
     tree.fillStyle(0xa1c77b); tree.fillRect(12, 7, 5, 4);
     tree.generateTexture('village-tree', 34, 42); tree.destroy();
-
     const rock = this.make.graphics({ x: 0, y: 0, add: false });
     rock.fillStyle(0x82939a); rock.fillRect(3, 5, 18, 10);
     rock.fillStyle(0xb8c4c5); rock.fillRect(6, 5, 9, 4);
     rock.generateTexture('village-rock', 24, 18); rock.destroy();
-
     this.obstacles = this.physics.add.staticGroup();
     const treePositions = [
       [90, 100], [160, 120], [270, 90], [380, 150], [610, 100],
@@ -135,6 +140,48 @@ export class VillageScene extends Phaser.Scene {
     }
   }
 
+  createHUD() {
+    this.add.text(12, 12, 'ASTERIA VILLAGE', {
+      fontFamily: 'monospace', fontSize: '10px', color: '#fff7fc',
+      stroke: '#69435e', strokeThickness: 3,
+    }).setScrollFactor(0).setDepth(10000);
+    this.add.text(12, 28, 'Move: WASD / Arrows  •  Interact: E', {
+      fontFamily: 'monospace', fontSize: '7px', color: '#fff7fc',
+      stroke: '#69435e', strokeThickness: 2,
+    }).setScrollFactor(0).setDepth(10000);
+
+    this.questPanel = this.add.rectangle(492, 48, 280, 66, 0x241d3b, 0.88)
+      .setOrigin(0.5).setStrokeStyle(2, 0xf4c6df).setScrollFactor(0).setDepth(10000);
+    this.questTitle = this.add.text(360, 24, 'MAIN QUEST  •  NOT STARTED', {
+      fontFamily: 'monospace', fontSize: '8px', color: '#f8d98a',
+    }).setScrollFactor(0).setDepth(10001);
+    this.questObjective = this.add.text(360, 39, 'Meet the Village Chief.', {
+      fontFamily: 'monospace', fontSize: '8px', color: '#fff7fc',
+      wordWrap: { width: 250 },
+    }).setScrollFactor(0).setDepth(10001);
+
+    this.interactPrompt = this.add.text(320, 205, 'E  TALK', {
+      fontFamily: 'monospace', fontSize: '10px', color: '#fff7fc',
+      backgroundColor: '#9b6488', padding: { x: 7, y: 4 },
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(15000).setVisible(false);
+    this.refreshQuestHUD();
+  }
+
+  refreshQuestHUD() {
+    const quest = this.questManager.getActiveQuest();
+    const completed = this.questManager.getQuest(SHRINE_QUEST_ID)?.status === 'completed';
+    if (quest) {
+      this.questTitle.setText(`MAIN QUEST  •  ${quest.title.toUpperCase()}`);
+      this.questObjective.setText(`◇ ${quest.objective}`);
+    } else if (completed) {
+      this.questTitle.setText('MAIN QUEST  •  COMPLETED');
+      this.questObjective.setText('★ The shrine has answered your call.');
+    } else {
+      this.questTitle.setText('MAIN QUEST  •  NOT STARTED');
+      this.questObjective.setText('Meet the Village Chief.');
+    }
+  }
+
   createTouchControls() {
     const makeButton = (label, x, y, dx, dy) => {
       const button = this.add.text(x, y, label, {
@@ -150,32 +197,53 @@ export class VillageScene extends Phaser.Scene {
     makeButton('◀', 24, 310, -1, 0);
     makeButton('▼', 54, 310, 0, 1);
     makeButton('▶', 84, 310, 1, 0);
-
     this.add.text(574, 310, 'TALK', {
       fontFamily: 'monospace', fontSize: '9px', color: '#fff',
       backgroundColor: '#9b6488', padding: { x: 10, y: 10 },
     }).setOrigin(0.5).setScrollFactor(0).setDepth(10001).setInteractive()
-      .on('pointerdown', () => this.tryTalk());
+      .on('pointerdown', () => this.tryInteract());
   }
 
-  tryTalk() {
-    if (this.dialogue.active || !this.nearbyNPC) return;
+  startChiefDialogue() {
     this.dialogue.start({
-      speaker: this.nearbyNPC.displayName,
+      speaker: this.villageChief.displayName,
       lines: [
         'Oh! A visitor! Welcome to Asteria Village, little mage.',
         'I am the village chief. Strange things have been happening since one of the Seven Ancient Stars vanished.',
         'The old shrine to the east has begun to glow at night. Would you investigate it for us?',
         'Please be careful, Lumi. The stars may be calling to you.',
       ],
+      onComplete: () => {
+        this.questManager.start(SHRINE_QUEST_ID);
+        this.refreshQuestHUD();
+      },
     });
   }
 
-  update(time) {
-    const advancePressed = this.interactKeys.some((key) =>
-      Phaser.Input.Keyboard.JustDown(key)
-    );
+  tryInteract() {
+    if (this.dialogue.active || !this.nearbyTarget) return;
+    if (this.nearbyTarget.type === 'chief') {
+      this.startChiefDialogue();
+      return;
+    }
+    if (this.nearbyTarget.type === 'shrine') {
+      this.dialogue.start({
+        speaker: 'Ancient Shrine',
+        lines: [
+          'The star crystal trembles as Lumi approaches.',
+          'A warm light surrounds the pendant around her neck. A faint voice echoes: "The lost star remembers you."',
+          'The shrine falls silent, but a new constellation appears in the sky.',
+        ],
+        onComplete: () => {
+          this.questManager.complete(SHRINE_QUEST_ID);
+          this.refreshQuestHUD();
+        },
+      });
+    }
+  }
 
+  update(time) {
+    const advancePressed = this.interactKeys.some((key) => Phaser.Input.Keyboard.JustDown(key));
     if (this.dialogue.active) {
       this.player.move(0, 0);
       this.dialogue.update(time, advancePressed);
@@ -194,16 +262,23 @@ export class VillageScene extends Phaser.Scene {
     }
     this.player.move(x, y);
 
-    const distance = Phaser.Math.Distance.Between(
+    const chiefDistance = Phaser.Math.Distance.Between(
       this.player.x, this.player.y, this.villageChief.x, this.villageChief.y
     );
-    this.nearbyNPC = distance <= 76 ? this.villageChief : null;
-    this.interactPrompt.setVisible(Boolean(this.nearbyNPC));
-    if (this.nearbyNPC) {
-      const screen = this.cameras.main.getWorldPoint(320, 190);
-      this.interactPrompt.setPosition(320, 190);
-      void screen;
+    const shrineDistance = Phaser.Math.Distance.Between(
+      this.player.x, this.player.y, this.shrineTarget.x, this.shrineTarget.y
+    );
+    const activeQuest = this.questManager.getActiveQuest();
+    if (chiefDistance <= 76 && !activeQuest && this.questManager.getQuest(SHRINE_QUEST_ID).status === 'inactive') {
+      this.nearbyTarget = { type: 'chief', x: this.villageChief.x, y: this.villageChief.y };
+      this.interactPrompt.setText('E  TALK');
+    } else if (activeQuest?.targetId === 'old-shrine' && shrineDistance <= 76) {
+      this.nearbyTarget = { type: 'shrine', x: this.shrineTarget.x, y: this.shrineTarget.y };
+      this.interactPrompt.setText('E  INVESTIGATE');
+    } else {
+      this.nearbyTarget = null;
     }
-    if (advancePressed) this.tryTalk();
+    this.interactPrompt.setVisible(Boolean(this.nearbyTarget));
+    if (advancePressed) this.tryInteract();
   }
 }
