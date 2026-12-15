@@ -16,7 +16,7 @@ export class Piko extends Phaser.GameObjects.Sprite {
     super(scene, target.x - 24, target.y - 24, 'piko-sheet', 0);
     this.target = target;
     this.followLerp = 0.006;
-    this.setScale(0.32);
+    this.setScale(1);
     this.setDepth(target.y + 1);
     scene.add.existing(this);
     this.play('piko-float');
