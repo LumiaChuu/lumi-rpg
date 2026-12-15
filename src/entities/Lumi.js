@@ -6,15 +6,15 @@ const DIRECTIONS = {
   right: 2,
   up: 3,
 };
-const FRAMES_PER_ROW = 10;
+const FRAMES_PER_ROW = 21;
 const COLUMNS = {
-  idle: [7, 9],
-  walk: [0, 5],
-  run: [0, 5],
-  attack: [6, 6],
-  cast: [6, 6],
-  hurt: [7, 7],
-  victory: [8, 9],
+  idle: [0, 1],
+  walk: [2, 5],
+  run: [6, 9],
+  attack: [10, 12],
+  cast: [13, 15],
+  hurt: [16, 17],
+  victory: [18, 20],
 };
 
 function frameRange(row, start, end) {
@@ -45,14 +45,14 @@ export class Lumi extends Phaser.Physics.Arcade.Sprite {
 
   constructor(scene, x, y) {
     Lumi.createAnimations(scene);
-    super(scene, x, y, 'lumi-sheet', 7);
+    super(scene, x, y, 'lumi-sheet', 0);
     scene.add.existing(this);
     scene.physics.add.existing(this);
-    this.setScale(0.35);
+    this.setScale(2);
     this.setDepth(y);
     this.setCollideWorldBounds(true);
-    this.body.setSize(42, 38);
-    this.body.setOffset(55, 95);
+    this.body.setSize(18, 12);
+    this.body.setOffset(7, 19);
     this.facing = 'down';
     this.speed = 150;
     this.isMoving = false;
