@@ -352,11 +352,15 @@ export class VillageScene extends Phaser.Scene {
   update(time, delta) {
     this.piko.update(time, delta);
     if (this.combatUnlocked && this.playerHp > 0) {
-      this.manaRegenElapsed += delta;
-      if (this.mana < this.maxMana && this.manaRegenElapsed >= 2200) {
-        this.mana += 1;
+      if (this.mana < this.maxMana) {
+        this.manaRegenElapsed += delta;
+        if (this.manaRegenElapsed >= 2200) {
+          this.mana += 1;
+          this.manaRegenElapsed = 0;
+          this.refreshCombatHUD();
+        }
+      } else {
         this.manaRegenElapsed = 0;
-        this.refreshCombatHUD();
       }
     }
     const advancePressed = this.interactKeys.some((key) => Phaser.Input.Keyboard.JustDown(key));
