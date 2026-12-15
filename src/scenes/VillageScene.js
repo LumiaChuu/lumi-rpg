@@ -24,6 +24,11 @@ export class VillageScene extends Phaser.Scene {
     this.combatUnlocked = false;
   }
 
+  preload() {
+    this.load.spritesheet('lumi-sheet', '/assets/characters/Lumi.png', { frameWidth: 32, frameHeight: 32 });
+    this.load.spritesheet('piko-sheet', '/assets/characters/Piko.png', { frameWidth: 32, frameHeight: 32 });
+  }
+
   create() {
     this.physics.world.setBounds(0, 0, WORLD.width, WORLD.height);
     this.cameras.main.setBounds(0, 0, WORLD.width, WORLD.height);
