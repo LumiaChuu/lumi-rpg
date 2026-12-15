@@ -46,6 +46,8 @@ The project is in active prototype development. A checkbox is marked complete on
 - [ ] Music and sound effects.
 - [ ] UI and accessibility pass.
 - [ ] Performance and compatibility testing.
+- [x] Expand game canvas to the full available mobile viewport.
+- [x] Reposition HUD, touch controls, and dialogue for dynamic screen sizes.
 - [ ] Final mobile control and device testing.
 
 ## Definition of done
