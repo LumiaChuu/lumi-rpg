@@ -1,35 +1,37 @@
 # 🗺️ Development Roadmap
 
-The project is in its early scaffold stage. Milestones below are planned, not completed unless explicitly checked.
+The project is in active prototype development. A checkbox is marked complete only after implementation and relevant verification.
 
 ## Phase 0 — Project foundation
 
 - [x] Create public GitHub repository.
 - [x] Add project README and design documentation.
 - [x] Add Vite + Phaser starter configuration.
-- [ ] Verify clean install and production build.
+- [x] Verify clean install and production build.
 
 ## Phase 1 — Playable movement prototype
 
-- [ ] Create Lumi's first 32×32 pixel sprite.
+- [ ] Create Lumi's final 32×32 pixel sprite.
 - [ ] Add idle and four-direction walking animations.
-- [ ] Implement keyboard movement and world collision.
-- [ ] Create a small test map.
-- [ ] Add basic camera behavior.
+- [x] Implement keyboard movement and world collision.
+- [x] Create a small test map.
+- [x] Add basic camera behavior.
+- [x] Add keyboard and touch movement controls.
 
-## Phase 2 — First magic
+## Phase 2 — Asteria story slice
+
+- [x] Build the first village prototype.
+- [x] Add Village Chief NPC dialogue and interaction.
+- [x] Add the first quest and objective HUD.
+- [x] Add an ancient shrine interaction and quest completion.
+- [ ] Introduce Piko as a companion.
+
+## Phase 3 — First magic and combat
 
 - [ ] Implement Star Wand casting animation.
 - [ ] Add Star Bolt projectile and hit detection.
 - [ ] Add one training enemy and health feedback.
 - [ ] Add basic mana and cooldown handling.
-
-## Phase 3 — Asteria slice
-
-- [ ] Build a small village map.
-- [ ] Add NPC dialogue and interaction.
-- [ ] Add the first quest and reward.
-- [ ] Introduce Piko as a companion.
 
 ## Phase 4 — RPG foundations
 
@@ -42,9 +44,9 @@ The project is in its early scaffold stage. Milestones below are planned, not co
 
 - [ ] Music and sound effects.
 - [ ] UI and accessibility pass.
-- [ ] Mobile touch controls.
 - [ ] Performance and compatibility testing.
+- [ ] Final mobile control and device testing.
 
 ## Definition of done
 
-A milestone is complete only after its implementation is committed and its relevant behavior has been manually or automatically verified. Update this roadmap as work lands.
+A milestone is complete only after its implementation is committed and its relevant behavior has been manually or automatically verified.
