@@ -19,7 +19,8 @@ A 2D top-down pixel-art fantasy RPG starring **Lumi**, a cheerful pink-haired ma
 - [x] Quest objective HUD and shrine interaction/completion
 - [x] Piko companion with smooth follow movement and floating idle animation
 - [x] Piko story reactions when the quest begins and the shrine is awakened
-- [ ] Final 32×32 pixel-art character sprites and walk-cycle animations
+- [x] Procedural 32×32 Lumi sprites with four-direction walk-cycle animations
+- [ ] Final hand-crafted pixel-art spritesheet and polished animation frames
 - [ ] Combat, skills, inventory, and save/load
 
 ## 🌟 Game vision
