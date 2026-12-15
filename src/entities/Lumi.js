@@ -3,7 +3,7 @@ import Phaser from 'phaser';
 const DIRECTIONS = {
   down: 0,
   left: 1,
-  right: 1,
+  right: 2,
   up: 3,
 };
 const FRAMES_PER_ROW = 10;
@@ -67,7 +67,7 @@ export class Lumi extends Phaser.Physics.Arcade.Sprite {
         ? (x < 0 ? 'left' : 'right')
         : (y < 0 ? 'up' : 'down');
       this.facing = direction;
-      this.setFlipX(direction === 'right');
+      this.setFlipX(false);
       this.isMoving = true;
       this.setVelocity(x * this.speed, y * this.speed);
       if (x !== 0 && y !== 0) this.body.velocity.normalize().scale(this.speed);
